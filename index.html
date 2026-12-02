@@ -163,13 +163,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ADC2FF;border-color:v
   <section class="card total" id="totalCard">
     <h2>Tu cotización</h2>
     <div id="resumen"><p class="fmeta">Subí un archivo para ver el precio.</p></div>
-    <button class="btn btn-main" id="enviar" target="_self">Confirmar pedido</button>
+    <button class="btn btn-main" id="enviar" target="_self">Continuar al pago</button>
     <p class="msg bad" id="err" hidden></p>
   </section>
 
   <section class="card pay" id="pago" hidden>
     <h2>Pedido <span id="pid"></span></h2>
-    <div class="okbox">¡Recibimos tu pedido! Total a pagar: <span id="ptotal"></span>. Lo empezamos a imprimir cuando se acredita el pago.<br><span id="pwhen"></span></div>
+    <div class="okbox">Último paso: pagá <span id="ptotal"></span> y tu pedido queda confirmado. Recién ahí entra a imprimir.<br><span id="pwhen"></span></div>
     <div id="mpBox" hidden>
       <h3>Opción 1 · Pagar con Mercado Pago (se confirma solo)</h3>
       <button class="btn btn-mp" id="mpBtn">Pagar con Mercado Pago</button>
@@ -392,7 +392,7 @@ function recalc(){
   $('stick').hidden=!ITEMS.length||SENT; $('stTotal').textContent=money(q.total);
   var uploading=ITEMS.some(function(i){return i.state!=='ok'});
   $('enviar').disabled=SENT||!ITEMS.length||uploading;
-  $('enviar').textContent=uploading&&ITEMS.length?'Esperá que terminen de subir los archivos…':'Confirmar pedido';
+  $('enviar').textContent=uploading&&ITEMS.length?'Esperá que terminen de subir los archivos…':'Continuar al pago';
   save();
 }
 function updEnt(){ $('wDom').hidden=entrega()!=='domicilio'; $('wPunto').hidden=entrega()!=='punto'; recalc(); }
@@ -423,7 +423,7 @@ $('enviar').addEventListener('click',function(e){
     nombre:nombre, tel:tel, notas:$('notas').value, consent:consent,
     entrega:{tipo:ent,punto:$('punto').value,direccion:$('dir').value,ref:$('ref').value},
     items:quoteItems().map(function(i){return {fileId:i.fileId,pages:i.pages,auto:i.auto,rango:i.rango,color:i.color,faz:i.faz,tam:i.tam,nup:i.nup,copias:i.copias,term:i.term,con:i.con,cortado:i.cortado,nota:i.nota}})
-  }).then(function(r){ showSent({id:r.id,total:r.q.total,when:listoTxt(r.q.hojas)}); }).catch(function(e){btn.disabled=false;btn.textContent='Confirmar pedido';showErr(errText(e))});
+  }).then(function(r){ showSent({id:r.id,total:r.q.total,when:listoTxt(r.q.hojas)}); }).catch(function(e){btn.disabled=false;btn.textContent='Continuar al pago';showErr(errText(e))});
 });
 function showSent(r){
     SENT=r; document.querySelectorAll('#app input,#app select,#app textarea').forEach(function(el){if(!el.closest('#pago')) el.disabled=true});
