@@ -77,7 +77,7 @@
       '<div id="bzt-wd" hidden><label>Dirección (calle, número, piso/depto)<input type="text" id="bzt-d" autocomplete="street-address" maxlength="200"></label><label style="margin-top:8px">Barrio y referencias<input type="text" id="bzt-r" maxlength="200"></label></div>' +
       '<label>Aclaraciones (opcional)<textarea id="bzt-c" maxlength="1000" placeholder="Ej: colores, horario para recibirlo…"></textarea></label>' +
       '<div class="bzt-t" id="bzt-tot"></div><p class="bzt-err" id="bzt-err" hidden></p>' +
-      '<button class="bzt-btn bzt-main" type="button" id="bzt-go">' + (q.confirmar ? 'Enviar pedido' : 'Confirmar pedido') + '</button>';
+      '<button class="bzt-btn bzt-main" type="button" id="bzt-go">' + (q.confirmar ? 'Enviar pedido' : 'Continuar al pago') + '</button>';
     var $ = function (id) { return b.querySelector('#' + id); };
     I.puntos.forEach(function (p) { var op = document.createElement('option'); op.value = op.textContent = p; $('bzt-p').appendChild(op); });
     $('bzt-n').value = saved.n || ''; $('bzt-t').value = saved.t || '';
@@ -108,7 +108,7 @@
           r.kind = o.kind; r.t = Date.now(); store.set('bzt-ultimo-' + o.kind, r);
           if (o.onSent) try { o.onSent(r); } catch (e) {}
           pay(r, I);
-        }).catch(function (e) { btn.disabled = false; btn.textContent = 'Confirmar pedido'; err(e.message); });
+        }).catch(function (e) { btn.disabled = false; btn.textContent = 'Continuar al pago'; err(e.message); });
     };
   }
 
@@ -122,7 +122,7 @@
       return;
     }
     var bank = [['Alias', cfg.alias], ['CVU / CBU', cfg.cvu], ['Titular', cfg.titular], ['Monto', money(r.total)]].filter(function (x) { return x[1]; });
-    b.innerHTML = '<div class="bzt-ok">¡Recibimos tu pedido! Total a pagar: ' + money(r.total) + '. Lo preparamos cuando se acredita el pago.</div>' +
+    b.innerHTML = '<div class="bzt-ok">Último paso: pagá ' + money(r.total) + ' y tu pedido queda confirmado. Si no lo pagás, no se prepara.</div>' +
       (cfg.mp ? '<h3>Opción 1 · Mercado Pago (se confirma solo)</h3><button class="bzt-btn bzt-mp" type="button" id="bzt-mp">Pagar con Mercado Pago</button><button class="bzt-btn bzt-line" type="button" id="bzt-chk" hidden>Ya pagué, verificar</button><p class="bzt-msg" id="bzt-mpm" hidden></p>' : '') +
       '<div id="bzt-tr"><h3>' + (cfg.mp ? 'Opción 2 · ' : '') + 'Transferencia</h3><div class="bzt-bank" id="bzt-bank"></div>' +
       '<label style="margin-top:10px">Número de operación (está en el comprobante)<input type="text" id="bzt-op" inputmode="numeric" maxlength="30"></label>' +
