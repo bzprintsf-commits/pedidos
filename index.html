@@ -425,7 +425,7 @@ var PERFTXT={secundaria:'la secundaria',utn:'la UTN',facultad:'la facu',terciari
 function radio(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
 function prodsList(){return Object.keys(PRODS).map(function(k){return PRODS[k]}).filter(function(x){return x.q>0})}
 function prodsTotal(){return prodsList().reduce(function(a,x){return a+x.price*x.q},0)}
-function loadSug(){ if(SUG) return Promise.resolve(SUG); return fetch(SUGBASE+'sugeridos.json?t='+Math.floor(Date.now()/36e5)).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(j){SUG=j.perfiles||{}; SUGT=j.temporadas||[]; recalc(); return SUG}) }
+function loadSug(){ if(SUG) return Promise.resolve(SUG); return fetch(SUGBASE+'sugeridos.json?t='+Math.floor(Date.now()/6e5)).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(j){SUG=j.perfiles||{}; SUGT=j.temporadas||[]; recalc(); return SUG}) }
 // Temporada (Navidad, Reyes, vuelta a clases, Día del Niño, Día de la Madre): según la fecha de hoy y la edad que marcó.
 // Ej.: en diciembre, a quien tiene edad de ser madre/padre/abuelo le ofrecemos regalos en vez de útiles.
 function temporada(){
@@ -468,7 +468,7 @@ document.querySelectorAll('input[name=perfil],input[name=edad]').forEach(functio
 function renderBump(q,pt){
   var b=$('bump'); b.hidden=true; if(SENT||!SUG||!ITEMS.length||!radio('perfil')) return;
   // primero los que no se vieron en la tira de arriba (6), así la oferta suma algo nuevo
-  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=all.slice(6).concat(all.slice(0,6)).filter(function(y){return y.stock&&!PRODS[y.code]}), x=null, why='';
+  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=(T?all:all.slice(6).concat(all.slice(0,6))).filter(function(y){return y.stock&&!PRODS[y.code]}), x=null, why='';
   var gap=entrega()==='domicilio'&&q.envio?P.envioGratis-q.subtotal-pt:0;
   if(gap>0&&gap<=15000){ x=list.filter(function(y){return y.price>=gap}).sort(function(a,c){return a.price-c.price})[0];
     if(x) why='Te faltan '+money(gap)+' para el envío gratis: sumalo y ahorrás '+money(q.envio)+'.'; }
