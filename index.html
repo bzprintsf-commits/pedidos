@@ -442,7 +442,7 @@ function phHTML(x,tags){
 function addProd(x,d){ var cur=PRODS[x.code]||{code:x.code,name:x.name,price:x.price,old:x.old,sh:x.sh,si:x.si,image:x.image,stock:x.stock,n:x.n,q:0};
   cur.q=Math.max(0,Math.min(99,cur.q+d)); if(cur.q) PRODS[cur.code]=cur; else delete PRODS[cur.code]; renderSug(); recalc(); }
 /* Cuándo se ofrece (como las tiendas grandes): no al entrar, sino cuando ya subió un archivo y dijo qué estudia
-   (ya se comprometió con el pedido). Pocas opciones (6), lo nuestro en stock primero, y antes de pagar UNA sola oferta de un toque. */
+   (ya se comprometió con el pedido). Pocas opciones (6) de todo el catálogo, y antes de pagar UNA sola oferta de un toque. */
 var SUGON=false;
 function renderSug(){
   var p=radio('perfil'); $('wCarrera').hidden=!/^(utn|facultad|terciario)$/.test(p);
@@ -468,7 +468,7 @@ document.querySelectorAll('input[name=perfil],input[name=edad]').forEach(functio
 function renderBump(q,pt){
   var b=$('bump'); b.hidden=true; if(SENT||!SUG||!ITEMS.length||!radio('perfil')) return;
   // primero los que no se vieron en la tira de arriba (6), así la oferta suma algo nuevo
-  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=(T?all:all.slice(6).concat(all.slice(0,6))).filter(function(y){return y.stock&&!PRODS[y.code]}), x=null, why='';
+  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=(T?all:all.slice(6).concat(all.slice(0,6))).filter(function(y){return !PRODS[y.code]}), x=null, why='';
   var gap=entrega()==='domicilio'&&q.envio?P.envioGratis-q.subtotal-pt:0;
   if(gap>0&&gap<=15000){ x=list.filter(function(y){return y.price>=gap}).sort(function(a,c){return a.price-c.price})[0];
     if(x) why='Te faltan '+money(gap)+' para el envío gratis: sumalo y ahorrás '+money(q.envio)+'.'; }
