@@ -186,7 +186,7 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
   </section>
 
   <section class="card" id="sugCard" hidden>
-    <h2>Sumá a tu pedido</h2>
+    <h2 id="sugH">Sumá a tu pedido</h2>
     <p class="fmeta" id="sugTxt" style="margin:-8px 0 12px"></p>
     <div class="sug" id="sug"></div>
     <p class="fmeta" style="margin:8px 0 0"><a href="https://bzprintsf-commits.github.io/catalogo/" style="color:var(--blue);font-weight:600">Ver todo el catálogo de librería →</a></p>
@@ -420,12 +420,19 @@ function pump(){
 }
 
 /* ---------- perfil y productos sugeridos (librería, se cobran en el mismo pedido) ---------- */
-var SUG=null, PRODS={}, SUGBASE='https://bzprintsf-commits.github.io/catalogo/';
+var SUG=null, SUGT=[], PRODS={}, SUGBASE='https://bzprintsf-commits.github.io/catalogo/';
 var PERFTXT={secundaria:'la secundaria',utn:'la UTN',facultad:'la facu',terciario:'el terciario',docente:'docentes',oficina:'la oficina',otro:'vos'};
 function radio(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
 function prodsList(){return Object.keys(PRODS).map(function(k){return PRODS[k]}).filter(function(x){return x.q>0})}
 function prodsTotal(){return prodsList().reduce(function(a,x){return a+x.price*x.q},0)}
-function loadSug(){ if(SUG) return Promise.resolve(SUG); return fetch(SUGBASE+'sugeridos.json?t='+Math.floor(Date.now()/36e5)).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(j){SUG=j.perfiles||{}; recalc(); return SUG}) }
+function loadSug(){ if(SUG) return Promise.resolve(SUG); return fetch(SUGBASE+'sugeridos.json?t='+Math.floor(Date.now()/36e5)).then(function(r){if(!r.ok) throw 0; return r.json()}).then(function(j){SUG=j.perfiles||{}; SUGT=j.temporadas||[]; recalc(); return SUG}) }
+// Temporada (Navidad, Reyes, vuelta a clases, Día del Niño, Día de la Madre): según la fecha de hoy y la edad que marcó.
+// Ej.: en diciembre, a quien tiene edad de ser madre/padre/abuelo le ofrecemos regalos en vez de útiles.
+function temporada(){
+  var e=radio('edad'); if(!e) return null;
+  var d=new Date(), md=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  return SUGT.filter(function(t){ var ok=t.desde<=t.hasta?(md>=t.desde&&md<=t.hasta):(md>=t.desde||md<=t.hasta); return ok&&t.edades.indexOf(e)>=0&&t.items&&t.items.length })[0]||null;
+}
 function sugFor(S){var p=radio('perfil'); return (S[p==='terciario'?'facultad':p]||S.otro||[])}
 // foto: hojas de 5x5 del catálogo (sh = hoja, si = posición). "Quedan N" solo con el stock real.
 function phHTML(x,tags){
@@ -441,11 +448,12 @@ function renderSug(){
   var p=radio('perfil'); $('wCarrera').hidden=!/^(utn|facultad|terciario)$/.test(p);
   if(!(p&&ITEMS.length)&&!prodsList().length){ $('sugCard').hidden=true; return; }
   loadSug().then(function(S){
-    var list=sugFor(S).slice(0,6);
+    var T=temporada(), list=T?T.items.slice(0,4).concat(sugFor(S).slice(0,2)):sugFor(S).slice(0,6);
+    $('sugH').textContent=T&&!SENT?T.titulo:'Sumá a tu pedido';
     prodsList().forEach(function(x){ if(!list.some(function(y){return y.code===x.code})) list.unshift(x) });
     if(SENT) list=prodsList();
     $('sugCard').hidden=!list.length; if(!list.length) return;
-    $('sugTxt').textContent=SENT?'Productos de librería de tu pedido.':'Elegidos para '+(PERFTXT[p]||'vos')+'. Lo que está en stock tiene 30% off. Se paga junto con la impresión y te llega con tu pedido.';
+    $('sugTxt').textContent=SENT?'Productos de librería de tu pedido.':T?T.texto:'Elegidos para '+(PERFTXT[p]||'vos')+'. Lo que está en stock tiene 30% off. Se paga junto con la impresión y te llega con tu pedido.';
     $('sug').innerHTML=list.map(function(x){ var q=(PRODS[x.code]||{}).q||0;
       return '<div class="prod'+(q?' on':'')+'" data-c="'+esc(x.code)+'">'+phHTML(x,1)+'<div class="nm">'+esc(x.name)+'</div><div class="pr"><b>'+money(x.price)+'</b>'+(x.old?'<s>'+money(x.old)+'</s>':'')+'</div>'+
         (SENT?'<div class="fmeta">'+q+' en tu pedido</div>':q?'<div class="step"><button data-d="-1" target="_self" aria-label="Sacar uno">−</button><b>'+q+'</b><button data-d="1" target="_self" aria-label="Sumar uno">+</button></div>':'<button data-d="1" target="_self">Agregar</button>')+'</div>';
@@ -454,16 +462,17 @@ function renderSug(){
       var c=b.closest('.prod').dataset.c; addProd(list.filter(function(y){return y.code===c})[0],Number(b.dataset.d)); } });
   }).catch(function(){ $('sugCard').hidden=true });
 }
-document.querySelectorAll('input[name=perfil]').forEach(function(r){r.addEventListener('change',function(){renderSug();recalc()})});
+document.querySelectorAll('input[name=perfil],input[name=edad]').forEach(function(r){r.addEventListener('change',function(){renderSug();recalc()})});
 
 // UNA oferta justo antes de pagar. Si es envío a domicilio y le falta poco para el envío gratis, el producto que lo completa.
 function renderBump(q,pt){
   var b=$('bump'); b.hidden=true; if(SENT||!SUG||!ITEMS.length||!radio('perfil')) return;
   // primero los que no se vieron en la tira de arriba (6), así la oferta suma algo nuevo
-  var all=sugFor(SUG), list=all.slice(6).concat(all.slice(0,6)).filter(function(y){return y.stock&&!PRODS[y.code]}), x=null, why='';
+  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=all.slice(6).concat(all.slice(0,6)).filter(function(y){return y.stock&&!PRODS[y.code]}), x=null, why='';
   var gap=entrega()==='domicilio'&&q.envio?P.envioGratis-q.subtotal-pt:0;
   if(gap>0&&gap<=15000){ x=list.filter(function(y){return y.price>=gap}).sort(function(a,c){return a.price-c.price})[0];
     if(x) why='Te faltan '+money(gap)+' para el envío gratis: sumalo y ahorrás '+money(q.envio)+'.'; }
+  if(!x&&T){ x=list[0]; why=T.id==='clases'?'Para la vuelta a clases: sumalo con un toque y te llega con tu pedido.':'¿Te falta un regalo? Sumalo con un toque y te llega con tu pedido.'; }
   if(!x){ x=list.filter(function(y){return y.price<=3000})[0]||list[0]; why='Sumalo con un toque y te llega con tu pedido.'; }
   if(!x) return;
   b.innerHTML=phHTML(x)+'<p><b>'+esc(x.name)+'</b>'+money(x.price)+(x.old?' <s>'+money(x.old)+'</s> · 30% off':'')+'<br>'+esc(why)+'</p><button target="_self">Sí, sumalo</button>';
