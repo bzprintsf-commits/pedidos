@@ -422,6 +422,21 @@ function pump(){
 /* ---------- perfil y productos sugeridos (librería, se cobran en el mismo pedido) ---------- */
 var SUG=null, SUGT=[], PRODS={}, SUGBASE='https://bzprintsf-commits.github.io/catalogo/';
 var PERFTXT={secundaria:'la secundaria',utn:'la UTN',facultad:'la facu',terciario:'el terciario',docente:'docentes',oficina:'la oficina',otro:'vos'};
+/* Rotación: cada visita ve una mezcla distinta del grupo de productos (24 por perfil/temporada) y se mide qué funciona.
+   La misma persona ve la misma mezcla mientras arma su pedido; a las 12 hs (o al empezar otro pedido) cambia. */
+var VISITA=(function(){ var nv=function(){return Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,6)};
+  try{ var v=JSON.parse(localStorage.getItem('bz-visita')||'null'); if(!v||Date.now()-v.t>12*36e5||!/^[a-z0-9]{6,20}$/.test(v.id)){v={id:nv(),t:Date.now()}; localStorage.setItem('bz-visita',JSON.stringify(v))} return v.id }catch(e){ return nv() } })();
+function seeded(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+function mezclar(a,key){var r=seeded(VISITA+'|'+key),b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=b[i];b[i]=b[j];b[j]=t}return b}
+// registro (sin datos personales): mostrado una vez por producto y lugar, agregado / quitado en cada toque
+var SLOG=[], SLOGGED={}, SLOGT=null;
+function logSug(ev,x,lugar){
+  if(!x||SENT) return;
+  if(ev==='mostrado'){ var k=lugar+x.code; if(SLOGGED[k]) return; SLOGGED[k]=1; }
+  SLOG.push({ev:ev,lugar:lugar,code:x.code,name:x.name,price:x.price,stock:!!x.stock,perfil:radio('perfil'),edad:radio('edad'),temp:(temporada()||{}).id||''});
+  clearTimeout(SLOGT); SLOGT=setTimeout(function(){ var b=SLOG.splice(0,30); if(b.length) run('sugLog',VISITA,b).catch(function(){}); if(SLOG.length) SLOGT=setTimeout(arguments.callee,500); },1500);
+}
 function radio(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
 function prodsList(){return Object.keys(PRODS).map(function(k){return PRODS[k]}).filter(function(x){return x.q>0})}
 function prodsTotal(){return prodsList().reduce(function(a,x){return a+x.price*x.q},0)}
@@ -433,13 +448,14 @@ function temporada(){
   var d=new Date(), md=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   return SUGT.filter(function(t){ var ok=t.desde<=t.hasta?(md>=t.desde&&md<=t.hasta):(md>=t.desde||md<=t.hasta); return ok&&t.edades.indexOf(e)>=0&&t.items&&t.items.length })[0]||null;
 }
-function sugFor(S){var p=radio('perfil'); return (S[p==='terciario'?'facultad':p]||S.otro||[])}
+function sugFor(S){var p=radio('perfil'), k=p==='terciario'?'facultad':p; return mezclar(S[k]||S.otro||[],k||'otro')}
 // foto: hojas de 5x5 del catálogo (sh = hoja, si = posición). "Quedan N" solo con el stock real.
 function phHTML(x,tags){
   var st=x.sh!=null?' spr" style="background-image:url('+SUGBASE+'img/p/s'+('00'+x.sh).slice(-3)+'.jpg);background-position:'+(x.si%5)*25+'% '+Math.floor(x.si/5)*25+'%"':'" style="background-image:url(&quot;'+esc(x.image||'')+'&quot;)"';
   return '<div class="ph'+st+'>'+(tags?(x.old?'<i>-30%</i>':'')+(x.stock&&x.n>0&&x.n<=3?'<b>Quedan '+x.n+'</b>':''):'')+'</div>';
 }
-function addProd(x,d){ var cur=PRODS[x.code]||{code:x.code,name:x.name,price:x.price,old:x.old,sh:x.sh,si:x.si,image:x.image,stock:x.stock,n:x.n,q:0};
+function addProd(x,d,lugar){ var cur=PRODS[x.code]||{code:x.code,name:x.name,price:x.price,old:x.old,sh:x.sh,si:x.si,image:x.image,stock:x.stock,n:x.n,q:0,lugar:lugar||'tira'};
+  logSug(d>0?'agregado':'quitado',x,lugar||'tira');
   cur.q=Math.max(0,Math.min(99,cur.q+d)); if(cur.q) PRODS[cur.code]=cur; else delete PRODS[cur.code]; renderSug(); recalc(); }
 /* Cuándo se ofrece (como las tiendas grandes): no al entrar, sino cuando ya subió un archivo y dijo qué estudia
    (ya se comprometió con el pedido). Pocas opciones (6) de todo el catálogo, y antes de pagar UNA sola oferta de un toque. */
@@ -448,7 +464,7 @@ function renderSug(){
   var p=radio('perfil'); $('wCarrera').hidden=!/^(utn|facultad|terciario)$/.test(p);
   if(!(p&&ITEMS.length)&&!prodsList().length){ $('sugCard').hidden=true; return; }
   loadSug().then(function(S){
-    var T=temporada(), list=T?T.items.slice(0,4).concat(sugFor(S).slice(0,2)):sugFor(S).slice(0,6);
+    var T=temporada(), TI=T?mezclar(T.items,T.id):[], list=T?TI.slice(0,4).concat(sugFor(S).slice(0,2)):sugFor(S).slice(0,6);
     $('sugH').textContent=T&&!SENT?T.titulo:'Sumá a tu pedido';
     prodsList().forEach(function(x){ if(!list.some(function(y){return y.code===x.code})) list.unshift(x) });
     if(SENT) list=prodsList();
@@ -459,7 +475,8 @@ function renderSug(){
         (SENT?'<div class="fmeta">'+q+' en tu pedido</div>':q?'<div class="step"><button data-d="-1" target="_self" aria-label="Sacar uno">−</button><b>'+q+'</b><button data-d="1" target="_self" aria-label="Sumar uno">+</button></div>':'<button data-d="1" target="_self">Agregar</button>')+'</div>';
     }).join('');
     $('sug').querySelectorAll('button[data-d]').forEach(function(b){ b.onclick=function(e){ e.preventDefault(); if(SENT) return;
-      var c=b.closest('.prod').dataset.c; addProd(list.filter(function(y){return y.code===c})[0],Number(b.dataset.d)); } });
+      var c=b.closest('.prod').dataset.c; addProd(list.filter(function(y){return y.code===c})[0],Number(b.dataset.d),'tira'); } });
+    if(!SENT) list.forEach(function(x){ logSug('mostrado',x,'tira') });
   }).catch(function(){ $('sugCard').hidden=true });
 }
 document.querySelectorAll('input[name=perfil],input[name=edad]').forEach(function(r){r.addEventListener('change',function(){renderSug();recalc()})});
@@ -468,7 +485,7 @@ document.querySelectorAll('input[name=perfil],input[name=edad]').forEach(functio
 function renderBump(q,pt){
   var b=$('bump'); b.hidden=true; if(SENT||!SUG||!ITEMS.length||!radio('perfil')) return;
   // primero los que no se vieron en la tira de arriba (6), así la oferta suma algo nuevo
-  var T=temporada(), all=T?T.items.slice(4).concat(T.items.slice(0,4),sugFor(SUG)):sugFor(SUG), list=(T?all:all.slice(6).concat(all.slice(0,6))).filter(function(y){return !PRODS[y.code]}), x=null, why='';
+  var T=temporada(), TI=T?mezclar(T.items,T.id):[], all=T?TI.slice(4).concat(TI.slice(0,4),sugFor(SUG)):sugFor(SUG), list=(T?all:all.slice(6).concat(all.slice(0,6))).filter(function(y){return !PRODS[y.code]}), x=null, why='';
   var gap=entrega()==='domicilio'&&q.envio?P.envioGratis-q.subtotal-pt:0;
   if(gap>0&&gap<=15000){ x=list.filter(function(y){return y.price>=gap}).sort(function(a,c){return a.price-c.price})[0];
     if(x) why='Te faltan '+money(gap)+' para el envío gratis: sumalo y ahorrás '+money(q.envio)+'.'; }
@@ -476,8 +493,8 @@ function renderBump(q,pt){
   if(!x){ x=list.filter(function(y){return y.price<=3000})[0]||list[0]; why='Sumalo con un toque y te llega con tu pedido.'; }
   if(!x) return;
   b.innerHTML=phHTML(x)+'<p><b>'+esc(x.name)+'</b>'+money(x.price)+(x.old?' <s>'+money(x.old)+'</s> · 30% off':'')+'<br>'+esc(why)+'</p><button target="_self">Sí, sumalo</button>';
-  b.querySelector('button').onclick=function(e){e.preventDefault(); addProd(x,1)};
-  b.hidden=false;
+  b.querySelector('button').onclick=function(e){e.preventDefault(); addProd(x,1,'oferta')};
+  b.hidden=false; logSug('mostrado',x,'oferta');
 }
 
 /* ---------- cotización ---------- */
@@ -549,7 +566,7 @@ $('enviar').addEventListener('click',function(e){
   run('submitOrder',ORDER.id,ORDER.token,{
     nombre:nombre, tel:tel, notas:$('notas').value, consent:consent,
     perfil:radio('perfil'), edad:radio('edad'), carrera:$('carrera').value, email:email, promos:$('promos').checked,
-    prods:prodsList().map(function(x){return {code:x.code,q:x.q}}),
+    prods:prodsList().map(function(x){return {code:x.code,q:x.q,lugar:x.lugar||'tira'}}), visita:VISITA, temp:(temporada()||{}).id||'',
     entrega:{tipo:ent,punto:$('punto').value,direccion:$('dir').value,ref:$('ref').value},
     items:quoteItems().map(function(i){return {fileId:i.fileId,pages:i.pages,auto:i.auto,rango:i.rango,color:i.color,faz:i.faz,tam:i.tam,nup:i.nup,copias:i.copias,term:i.term,con:i.con,cortado:i.cortado,nota:i.nota}})
   }).then(function(r){ showSent({id:r.id,total:r.total!=null?r.total:r.q.total,when:listoTxt(r.q.hojas)}); }).catch(function(e){btn.disabled=false;btn.textContent='Continuar al pago';showErr(errText(e))});
@@ -638,7 +655,7 @@ function restore(){
 document.getElementById('app').addEventListener('input',function(){save()});
 document.getElementById('app').addEventListener('change',function(){save()});
 $('resetBtn').addEventListener('click',function(){
-  try{ localStorage.removeItem(KEY) }catch(e){}
+  try{ localStorage.removeItem(KEY); localStorage.removeItem('bz-visita') }catch(e){}
   location.reload();
 });
 window.addEventListener('beforeunload',function(e){ if(ITEMS.some(function(i){return i.state==='cola'||i.state==='sub'})){e.preventDefault();e.returnValue=''} });
