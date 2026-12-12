@@ -136,6 +136,7 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
 .when{margin:12px 0 0;background:#FFF3D1;color:#5A3D00;border-radius:10px;padding:10px 12px;font-size:.92rem}
 .resume button{font:700 .9rem var(--fb);background:#fff;border:1px solid #0F5E2E;color:#0F5E2E;border-radius:999px;padding:6px 14px;cursor:pointer}
 </style>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","1623758562832796");fbq("track","PageView");</script>
 </head>
 <body>
 <header class="hero"><div class="wrap">
@@ -570,7 +571,7 @@ $('enviar').addEventListener('click',function(e){
     prods:prodsList().map(function(x){return {code:x.code,q:x.q,lugar:x.lugar||'tira'}}), visita:VISITA, temp:(temporada()||{}).id||'',
     entrega:{tipo:ent,punto:$('punto').value,direccion:$('dir').value,ref:$('ref').value},
     items:quoteItems().map(function(i){return {fileId:i.fileId,pages:i.pages,auto:i.auto,rango:i.rango,color:i.color,faz:i.faz,tam:i.tam,nup:i.nup,copias:i.copias,term:i.term,con:i.con,cortado:i.cortado,nota:i.nota}})
-  }).then(function(r){ showSent({id:r.id,total:r.total!=null?r.total:r.q.total,when:listoTxt(r.q.hojas)}); }).catch(function(e){btn.disabled=false;btn.textContent='Continuar al pago';showErr(errText(e))});
+  }).then(function(r){ try{fbq('track','Purchase',{value:Number(r.total!=null?r.total:r.q.total)||0,currency:'ARS',content_category:'impresiones'})}catch(e){} showSent({id:r.id,total:r.total!=null?r.total:r.q.total,when:listoTxt(r.q.hojas)}); }).catch(function(e){btn.disabled=false;btn.textContent='Continuar al pago';showErr(errText(e))});
 });
 function showSent(r){
     SENT=r; document.querySelectorAll('#app input,#app select,#app textarea').forEach(function(el){if(!el.closest('#pago')) el.disabled=true});
