@@ -60,7 +60,7 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
 
   function checkout(o) {
     var b = modal('Finalizar compra', NOMBRES[o.kind]);
-    b.innerHTML = '<p>Calculando tu pedido…</p>';
+    b.innerHTML = '<div style="text-align:center;padding:36px 8px"><div style="width:38px;height:38px;margin:0 auto 14px;border:4px solid #dde3f5;border-top-color:#2747d9;border-radius:50%;animation:bzt-spin .8s linear infinite"></div><b>Preparando tu compra…</b><p style="margin:6px 0 0;opacity:.7">Estamos confirmando precios y stock. Tarda unos segundos.</p><style>@keyframes bzt-spin{to{transform:rotate(360deg)}}</style></div>';
     Promise.all([init(), run('shopQuote', o.kind, o.items)]).then(function (res) { form(o, res[0], res[1]); })
       .catch(function (e) { b.innerHTML = '<p class="bzt-err"></p><button class="bzt-btn bzt-line" type="button">Cerrar</button>'; b.querySelector('.bzt-err').textContent = e.message; b.querySelector('button').onclick = close; });
   }
@@ -179,5 +179,5 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
   }
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wrap) close(); });
-  window.BZTienda = { checkout: checkout, init: function (kind) { pill(kind); } };
+  window.BZTienda = { checkout: checkout, init: function (kind) { pill(kind); setTimeout(function () { init().catch(function () { INIT = null; }); }, 1500); } };
 })();
