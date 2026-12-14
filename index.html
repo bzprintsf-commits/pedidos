@@ -150,7 +150,33 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
 <div id="app" hidden>
   <div class="resume" id="resume" hidden><span>Recuperamos tu pedido en curso: seguí desde donde lo dejaste.</span><button id="resetBtn" target="_self">Empezar de cero</button></div>
   <section class="card">
-    <h2><b>1</b> Tus datos</h2>
+    <h2><b>1</b> Tus archivos</h2>
+    <label class="drop" id="drop"><input type="file" id="files" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.jpg,.jpeg,.png,.webp">
+      <strong>Tocá para elegir tus archivos</strong><br>o arrastralos acá · PDF, Word, PowerPoint o fotos</label>
+    <div class="help"><b>¿Qué es "2 por hoja" o "4 por hoja"?</b>Achicamos las páginas para que entren varias en cada lado de la hoja y gastás menos.<p><b style="display:inline">4 por hoja:</b> entran 4 páginas de un lado y, si es doble faz, otras 4 del otro (8 páginas por hoja). En simple faz quedan 4 por hoja.</p><p>Ejemplo: un PDF de 80 páginas en 4 por hoja doble faz son 10 hojas; en simple faz, 20 hojas.</p></div>
+    <div id="list"></div>
+    <div class="grp" id="grp" hidden><p><b>¿Querés varios archivos en un mismo anillado?</b> Tocá el botón para anillar todo junto, en el orden en que los subiste. O armá tus anillados: en cada archivo elegí «Anillado» y en los que van adentro elegí «Anillado junto con otro archivo».</p><button id="grpBtn" target="_self">Anillar todo junto</button></div>
+    <button class="btn btn-line" id="testBtn" target="_self" hidden>+ Archivo de prueba (3 páginas)</button>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b> Entrega</h2>
+    <div class="seg" id="entrega">
+      <label><input type="radio" name="ent" value="punto"><span>Retiro en un punto BZ<small>Sin costo, elegís el más cerca</small></span></label>
+      <label><input type="radio" name="ent" value="domicilio"><span>Envío a domicilio<small id="envioTxt"></small></span></label>
+    </div>
+    <div id="wPunto" class="sub" hidden><label>Punto de retiro<select id="punto"></select></label></div>
+    <div id="wDom" class="sub" hidden>
+      <label>Dirección (calle, número, piso/depto)<input type="text" id="dir" autocomplete="street-address" maxlength="200"></label>
+      <label>Barrio y referencias<input type="text" id="ref" maxlength="200" placeholder="Ej: barrio Candioti, timbre 3B, portón negro"></label>
+      <div class="help"><b>🛵 Horario de envío</b>Los repartos salen de lunes a viernes a partir de las 15 hs.<p>¿Lo necesitás antes o en otro horario? Coordinalo con nosotros por WhatsApp y te lo mandamos con un Uber Moto u otro repartidor particular (ese viaje lo pagás vos).</p></div>
+    </div>
+    <label class="sub">Aclaraciones generales del pedido (opcional)<textarea id="notas" maxlength="1000" placeholder="Ej: tapa transparente, separar por materia, lo necesito para el jueves…"></textarea></label>
+    <div class="help"><b>⏱ ¿Cuándo está listo?</b>Hasta 1000 hojas: si hacés el pedido y lo pagás antes de las 10 hs, lo tenés el mismo día. Si no, al día siguiente. Pedidos de más de 1000 hojas: te confirmamos el plazo por WhatsApp.<p>Los envíos a domicilio salen de lunes a viernes desde las 15 hs. Para otro horario, coordinalo con nosotros por WhatsApp (Uber Moto u otro repartidor, a tu cargo).</p></div>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b> Tus datos</h2>
     <label>Nombre y apellido<input type="text" id="nombre" autocomplete="name" maxlength="80"></label>
     <label>Teléfono (WhatsApp)<input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="342 612 3456" maxlength="20"></label>
     <p class="q">¿Qué estudiás o a qué te dedicás?</p>
@@ -176,37 +202,11 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
     <label class="chk" style="margin-top:4px!important"><input type="checkbox" id="promos"> Quiero recibir ofertas de BZ por WhatsApp o mail</label>
   </section>
 
-  <section class="card">
-    <h2><b>2</b> Tus archivos</h2>
-    <label class="drop" id="drop"><input type="file" id="files" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.jpg,.jpeg,.png,.webp">
-      <strong>Tocá para elegir tus archivos</strong><br>o arrastralos acá · PDF, Word, PowerPoint o fotos</label>
-    <div class="help"><b>¿Qué es "2 por hoja" o "4 por hoja"?</b>Achicamos las páginas para que entren varias en cada lado de la hoja y gastás menos.<p><b style="display:inline">4 por hoja:</b> entran 4 páginas de un lado y, si es doble faz, otras 4 del otro (8 páginas por hoja). En simple faz quedan 4 por hoja.</p><p>Ejemplo: un PDF de 80 páginas en 4 por hoja doble faz son 10 hojas; en simple faz, 20 hojas.</p></div>
-    <div id="list"></div>
-    <div class="grp" id="grp" hidden><p><b>¿Querés varios archivos en un mismo anillado?</b> Tocá el botón para anillar todo junto, en el orden en que los subiste. O armá tus anillados: en cada archivo elegí «Anillado» y en los que van adentro elegí «Anillado junto con otro archivo».</p><button id="grpBtn" target="_self">Anillar todo junto</button></div>
-    <button class="btn btn-line" id="testBtn" target="_self" hidden>+ Archivo de prueba (3 páginas)</button>
-  </section>
-
   <section class="card" id="sugCard" hidden>
     <h2 id="sugH">Sumá a tu pedido</h2>
     <p class="fmeta" id="sugTxt" style="margin:-8px 0 12px"></p>
     <div class="sug" id="sug"></div>
     <p class="fmeta" style="margin:8px 0 0"><a href="https://bzprintsf-commits.github.io/catalogo/" style="color:var(--blue);font-weight:600">Ver todo el catálogo de librería →</a></p>
-  </section>
-
-  <section class="card">
-    <h2><b>3</b> Entrega</h2>
-    <div class="seg" id="entrega">
-      <label><input type="radio" name="ent" value="punto"><span>Retiro en un punto BZ<small>Sin costo, elegís el más cerca</small></span></label>
-      <label><input type="radio" name="ent" value="domicilio"><span>Envío a domicilio<small id="envioTxt"></small></span></label>
-    </div>
-    <div id="wPunto" class="sub" hidden><label>Punto de retiro<select id="punto"></select></label></div>
-    <div id="wDom" class="sub" hidden>
-      <label>Dirección (calle, número, piso/depto)<input type="text" id="dir" autocomplete="street-address" maxlength="200"></label>
-      <label>Barrio y referencias<input type="text" id="ref" maxlength="200" placeholder="Ej: barrio Candioti, timbre 3B, portón negro"></label>
-      <div class="help"><b>🛵 Horario de envío</b>Los repartos salen de lunes a viernes a partir de las 15 hs.<p>¿Lo necesitás antes o en otro horario? Coordinalo con nosotros por WhatsApp y te lo mandamos con un Uber Moto u otro repartidor particular (ese viaje lo pagás vos).</p></div>
-    </div>
-    <label class="sub">Aclaraciones generales del pedido (opcional)<textarea id="notas" maxlength="1000" placeholder="Ej: tapa transparente, separar por materia, lo necesito para el jueves…"></textarea></label>
-    <div class="help"><b>⏱ ¿Cuándo está listo?</b>Hasta 1000 hojas: si hacés el pedido y lo pagás antes de las 10 hs, lo tenés el mismo día. Si no, al día siguiente. Pedidos de más de 1000 hojas: te confirmamos el plazo por WhatsApp.<p>Los envíos a domicilio salen de lunes a viernes desde las 15 hs. Para otro horario, coordinalo con nosotros por WhatsApp (Uber Moto u otro repartidor, a tu cargo).</p></div>
   </section>
 
   <section class="card legal">
@@ -261,7 +261,9 @@ if(/[?&]prueba=bz/.test(location.search)) document.getElementById('testBtn').hid
 function errText(e){return String(e&&e.message||e).replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')}
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-run('cotizarSrc').then(function(s){cotizar=new Function('return '+s)();return run('getInit')}).then(function(d){
+var SNAP={"s": "function cotizar(items, entrega, P) {\n  var ceil = Math.ceil;\n  var maxAn = P.anillado[P.anillado.length - 1][0];\n  function tabla(h) {\n    for (var i = 0; i < P.anillado.length; i++) if (h <= P.anillado[i][0]) return P.anillado[i][1];\n    return P.anillado[P.anillado.length - 1][1];\n  }\n  // más de 400 hojas: se reparte en los anillados que hagan falta\n  function anillados(h) {\n    if (h <= 0) return { n: 0, precio: 0 };\n    var n = ceil(h / maxAn);\n    return { n: n, precio: n * tabla(ceil(h / n)) };\n  }\n  // \"1-10, 15, 20-25\" → cuántas páginas distintas pide (total = páginas del archivo, 0 si no se sabe)\n  function rango(txt, total) {\n    var s = String(txt || '').replace(/[–—]/g, '-').replace(/p[aá]g[a-zá-ú]*\\.?|\\bdel?\\b/gi, ' ').replace(/\\s+a(l)?\\s+/gi, '-').replace(/\\s*-\\s*/g, '-').trim();\n    if (!s) return { n: 0 };\n    var partes = s.split(/\\s*[,;yY]\\s*|\\s+/).filter(function (x) { return x; });\n    var max = total > 0 ? total : 20000, vistas = {}, n = 0;\n    for (var i = 0; i < partes.length; i++) {\n      var m = partes[i].match(/^(\\d+)(?:-(\\d+))?$/);\n      if (!m) return { err: 'No entendemos \"' + partes[i] + '\". Escribí las páginas así: 1-10, 15, 20-25' };\n      var a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : a;\n      if (a > b) { var t = a; a = b; b = t; }\n      if (a < 1) return { err: 'Las páginas empiezan en 1' };\n      if (b > max) return { err: total > 0 ? 'El archivo tiene ' + total + ' páginas: la página ' + b + ' no existe' : 'Revisá las páginas' };\n      for (var p = a; p <= b; p++) if (!vistas[p]) { vistas[p] = 1; n++; }\n    }\n    return { n: n };\n  }\n  var base = items.map(function (it) {\n    var total = Math.max(0, parseInt(it.pages, 10) || 0), pages = total, rErr = '';\n    if (String(it.rango || '').trim()) { var r = rango(it.rango, total); if (r.err) rErr = r.err; else pages = r.n; }\n    // páginas que entran en cada cara: A5 = 2 por cara; \"2/4 por hoja\" achica 2 o 4 páginas en cada cara\n    var nup = [1, 2, 4].indexOf(parseInt(it.nup, 10)) >= 0 ? parseInt(it.nup, 10) : 1;\n    var porCara = (it.tam === 'A5' ? 2 : 1) * nup;\n    var caras = ceil(pages / porCara);\n    var hojas = it.faz === 'doble' ? ceil(caras / 2) : caras;\n    var copias = Math.max(1, parseInt(it.copias, 10) || 1);\n    var fisicas = it.tam === 'A5' ? hojas * 2 : hojas; // hojas A5 ya cortadas\n    return { it: it, pages: pages, hojas: hojas, copias: copias, fisicas: fisicas, rErr: rErr, term: it.term };\n  });\n  // \"anillado junto con otro archivo\": tiene que apuntar a un archivo que va anillado; si no, se cobra su propio anillado\n  base.forEach(function (b, i) {\n    if (b.term !== 'junto') return;\n    var j = parseInt(b.it.con, 10), m = base[j];\n    if (!(j >= 0) || j === i || !m || (m.term !== 'anillado' && m.term !== 'anillado_pro')) { b.term = 'anillado'; b.sinGrupo = true; }\n    else b.con = j;\n  });\n  var out = { items: [], hojas: 0, tarifa: '', impresion: 0, anillado: 0, abrochado: 0, cortado: 0, envio: 0, subtotal: 0, total: 0 };\n  base.forEach(function (b) { out.hojas += b.hojas * b.copias; });\n  var tier = out.hojas > P.umbral ? 'mas' : 'hasta';\n  out.tarifa = tier === 'mas' ? ('más de ' + P.umbral + ' hojas') : ('hasta ' + P.umbral + ' hojas');\n  base.forEach(function (b, i) {\n    var it = b.it;\n    var color = it.color === 'color' ? 'color' : 'bn';\n    var faz = it.faz === 'doble' ? 'doble' : 'simple';\n    var imp = b.hojas * b.copias * P.precio[tier][color][faz];\n    var an = 0, nAn = 0, ab = 0, co = 0, grupo = 0;\n    if (b.term === 'anillado' || b.term === 'anillado_pro') {\n      // hojas de cada anillado = las de este archivo + las de los archivos que van anillados junto a él\n      var h = b.fisicas;\n      base.forEach(function (x) { if (x.con === i) { h += ceil(x.fisicas * x.copias / b.copias); grupo++; } });\n      var a = anillados(h);\n      nAn = a.n * b.copias;\n      an = a.precio * b.copias;\n      if (b.term === 'anillado_pro') an += P.pro * a.n * b.copias;\n      if (grupo) b.hGrupo = h;\n    }\n    if (b.term === 'abrochado') ab = P.abrochado * b.copias;\n    if (it.tam === 'A5' || it.cortado) co = P.cortadoFactor * anillados(b.hojas).precio * b.copias;\n    var sub = imp + an + ab + co;\n    out.items.push({ pages: b.pages, hojas: b.hojas, copias: b.copias, impresion: imp, anillado: an, anillados: nAn, abrochado: ab, cortado: co,\n      subtotal: sub, rangoErr: b.rErr, con: b.con == null ? -1 : b.con, grupo: grupo, hojasAnillado: b.hGrupo || 0, sinGrupo: !!b.sinGrupo });\n    out.impresion += imp; out.anillado += an; out.abrochado += ab; out.cortado += co;\n  });\n  out.subtotal = out.impresion + out.anillado + out.abrochado + out.cortado;\n  if (entrega === 'domicilio') out.envio = out.subtotal >= P.envioGratis ? 0 : P.envio;\n  out.total = Math.round(out.subtotal + out.envio);\n  return out;\n}", "d": {"P": {"umbral": 500, "anillado": [[50, 1750], [100, 2250], [150, 2750], [200, 3250], [250, 3750], [300, 4250], [350, 5000], [400, 5500]], "pro": 5000, "abrochado": 20, "utnHoja": 0, "cortadoFactor": 2, "envio": 1500, "envioGratis": 20000, "precio": {"hasta": {"bn": {"simple": 75, "doble": 90}, "color": {"simple": 115, "doble": 125}}, "mas": {"bn": {"simple": 65, "doble": 80}, "color": {"simple": 100, "doble": 110}}}}, "cfg": {"wa": "5493426128483", "alias": "bz.print", "cvu": "0000003100083013840966", "titular": "alejo nehemias bazquez", "mp": true}, "puntos": ["Break Unión · Bv. Pellegrini 3469", "Break San Jerónimo · San Jerónimo 3536", "Break 25 · 25 de Mayo 3562", "Break Molino · Bv. Gálvez 2325", "Break Boulevard · Bv. Pellegrini 2646", "Break Tucumán (Break Drugstore) · Tucumán y 1° de Mayo", "Open 25 · Hipólito Yrigoyen y San Martín", "Gimnasio Nova · Estrada 6958", "UTN FRSF · Secretaría de Bienestar · Lavaisse 610"]}};
+function fresh_(){Promise.all([run('cotizarSrc'),run('getInit')]).then(function(r){cotizar=new Function('return '+r[0])();P=r[1].P;CFG=r[1].cfg;recalc()}).catch(function(){})}
+Promise.resolve(SNAP).then(function(x){cotizar=new Function('return '+x.s)();setTimeout(fresh_,50);return x.d}).then(function(d){
   P=d.P; CFG=d.cfg;
   $('punto').innerHTML='<option value="">Elegí un punto…</option>'+d.puntos.map(function(p){return '<option></option>'}).join('');
   [].slice.call($('punto').options,1).forEach(function(o,i){o.value=d.puntos[i];o.textContent=d.puntos[i]});
@@ -560,8 +562,8 @@ $('enviar').addEventListener('click',function(e){
   if(ent==='punto'&&!$('punto').value) return showErr('Elegí el punto de retiro.');
   if(ent==='domicilio'&&!$('dir').value.trim()) return showErr('Escribí la dirección de envío.');
   if(!consent) return showErr('Indicá si aceptás o no el uso de tus apuntes (punto 4).');
-  if(!radio('perfil')) return showErr('Contanos qué estudiás o a qué te dedicás (punto 1).');
-  if(!radio('edad')) return showErr('Elegí tu edad (punto 1).');
+  if(!radio('perfil')) return showErr('Contanos qué estudiás o a qué te dedicás (punto 3).');
+  if(!radio('edad')) return showErr('Elegí tu edad (punto 3).');
   var email=$('email').value.trim();
   if(email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return showErr('Revisá tu mail (o dejalo vacío).');
   var btn=$('enviar'); btn.disabled=true; btn.textContent='Enviando pedido…';
