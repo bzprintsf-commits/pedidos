@@ -1,3 +1,5 @@
+(function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source'),c=q.get('utm_campaign'),a=q.get('utm_content'),fb=q.get('fbclid');if(s||c||fb)localStorage.setItem('bz-origen',JSON.stringify({v:[s||'meta',c,a].filter(Boolean).join(' · '),t:Date.now()}))}catch(e){}})();
+function bzOrigen(){try{var o=JSON.parse(localStorage.getItem('bz-origen')||'null');return o&&Date.now()-o.t<30*864e5?o.v:''}catch(e){return ''}}
 /* Píxel de Meta «BZ Print web» */
 if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","1623758562832796");fbq("track","PageView");}
 /* Pantalla de compra de la tienda online BZ (catálogo de librería y apuntes UTN).
@@ -104,7 +106,7 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
       if (ent() === 'domicilio' && !$('bzt-d').value.trim()) return err('Escribí la dirección de envío.');
       err(''); store.set('bzt-datos', { n: n, t: $('bzt-t').value });
       var btn = $('bzt-go'); btn.disabled = true; btn.textContent = 'Enviando pedido…';
-      run('shopSubmit', o.kind, { items: o.items, nombre: n, tel: t, notas: $('bzt-c').value,
+      run('shopSubmit', o.kind, { anuncio: bzOrigen(), items: o.items, nombre: n, tel: t, notas: $('bzt-c').value,
         entrega: { tipo: ent(), punto: $('bzt-p').value, direccion: $('bzt-d').value, ref: $('bzt-r').value } })
         .then(function (r) {
           r.kind = o.kind; r.t = Date.now(); store.set('bzt-ultimo-' + o.kind, r);
