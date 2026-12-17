@@ -250,6 +250,8 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
 <div class="stick" id="stick" hidden><span>Total</span><b id="stTotal">$0</b><a href="#totalCard" target="_self">Ver detalle ↓</a></div>
 
 <script>
+(function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source'),c=q.get('utm_campaign'),a=q.get('utm_content'),fb=q.get('fbclid');if(s||c||fb)localStorage.setItem('bz-origen',JSON.stringify({v:[s||'meta',c,a].filter(Boolean).join(' · '),t:Date.now()}))}catch(e){}})();
+function bzOrigen(){try{var o=JSON.parse(localStorage.getItem('bz-origen')||'null');return o&&Date.now()-o.t<30*864e5?o.v:''}catch(e){return ''}}
 var P=null, CFG=null, ORDER=null, orderP=null, ITEMS=[], uid=0, SENT=false;
 var $=function(id){return document.getElementById(id)};
 var money=function(n){return '$'+Math.round(n).toLocaleString('es-AR')};
@@ -569,7 +571,7 @@ $('enviar').addEventListener('click',function(e){
   var btn=$('enviar'); btn.disabled=true; btn.textContent='Enviando pedido…';
   run('submitOrder',ORDER.id,ORDER.token,{
     nombre:nombre, tel:tel, notas:$('notas').value, consent:consent,
-    perfil:radio('perfil'), edad:radio('edad'), carrera:$('carrera').value, email:email, promos:$('promos').checked,
+    anuncio:bzOrigen(), perfil:radio('perfil'), edad:radio('edad'), carrera:$('carrera').value, email:email, promos:$('promos').checked,
     prods:prodsList().map(function(x){return {code:x.code,q:x.q,lugar:x.lugar||'tira'}}), visita:VISITA, temp:(temporada()||{}).id||'',
     entrega:{tipo:ent,punto:$('punto').value,direccion:$('dir').value,ref:$('ref').value},
     items:quoteItems().map(function(i){return {fileId:i.fileId,pages:i.pages,auto:i.auto,rango:i.rango,color:i.color,faz:i.faz,tam:i.tam,nup:i.nup,copias:i.copias,term:i.term,con:i.con,cortado:i.cortado,nota:i.nota}})
