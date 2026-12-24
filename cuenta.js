@@ -3,7 +3,7 @@
    Comprar sin cuenta sigue igual. Con CLIENT_ID vacío no se muestra nada. */
 (function () {
   if (window.BZCuenta) return;
-  var CLIENT_ID = ''; // ID de cliente de Google (público): el mismo que GOOGLE_CLIENT_ID en Cuentas.gs
+  var CLIENT_ID = '298285350494-7ilifvp0l8mhfm8bfniu4jcbfcjpibnq.apps.googleusercontent.com'; // ID de cliente de Google (público): el mismo que GOOGLE_CLIENT_ID en Cuentas.gs
   var API = 'https://script.google.com/macros/s/AKfycbzfCmaFBx8oW39Ky4eg3Fz92gktO4IFFY5h47lJ849GJoH9nqg4OLRGqhppUuGgdwykeQ/exec';
   var KEY = 'bz-cuenta', CADA = 100, WA = 'https://wa.me/5493426128483?text=' + encodeURIComponent('Hola BZ! Quiero borrar mi cuenta BZ.');
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { API = window.BZ_API_PRUEBA || API; CLIENT_ID = window.BZ_CLIENT_PRUEBA || CLIENT_ID; }
@@ -68,6 +68,7 @@
       }).catch(function () { est.className = 'bzc-err'; est.textContent = 'No pudimos cargar el ingreso con Google. Revisá tu conexión.'; });
     }
     b.appendChild(el('p', 'bzc-chico', 'Es opcional: podés comprar sin cuenta. Guardamos tu nombre y tu mail de Google solo para tu cuenta BZ.'));
+    var pv = el('p', 'bzc-chico'), pa = el('a', '', 'Privacidad de tu cuenta'); pa.href = '/pedidos/privacidad.html'; pa.target = '_blank'; pa.rel = 'noopener'; pv.appendChild(pa); b.appendChild(pv);
   }
   function ver(b) {
     b.textContent = '';
