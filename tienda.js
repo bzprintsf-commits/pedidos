@@ -6,6 +6,8 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
    Uso:  BZTienda.init('libreria')   → si quedó un pedido sin pagar, muestra el botón para pagarlo
          BZTienda.checkout({kind:'libreria'|'utn', items:[...], onSent:function(r){...}})
    Los precios los calcula el servidor (shopQuote / shopSubmit en Tienda.gs); acá solo se muestran. */
+/* Cuenta única y BZ Coins (cuenta.js): si no carga, la compra sigue igual */
+(function () { var b = document.currentScript && document.currentScript.src, s = document.createElement('script'); s.async = true; s.src = b ? new URL('cuenta.js', b).href : 'https://bzprintsf-commits.github.io/pedidos/cuenta.js'; document.head.appendChild(s); })();
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzfCmaFBx8oW39Ky4eg3Fz92gktO4IFFY5h47lJ849GJoH9nqg4OLRGqhppUuGgdwykeQ/exec';
   var NOMBRES = { libreria: 'Librería BZ', utn: 'Apuntes UTN' };
@@ -92,7 +94,8 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
       $('bzt-tot').innerHTML = '<div class="bzt-r"><span>Productos</span><b>' + money(q.productos) + '</b></div>' +
         (q.anillado ? '<div class="bzt-r"><span>Anillados</span><b>' + money(q.anillado) + '</b></div>' : '') +
         (ent() === 'domicilio' ? '<div class="bzt-r"><span>Envío</span><b>' + (envio ? money(envio) : 'Gratis') + '</b></div>' : '') +
-        '<div class="bzt-big"><span>' + (q.confirmar ? 'Total estimado' : 'Total') + '</span><b>' + money(q.subtotal + envio) + '</b></div>';
+        '<div class="bzt-big"><span>' + (q.confirmar ? 'Total estimado' : 'Total') + '</span><b>' + money(q.subtotal + envio) + '</b></div><div id="bzt-coins"></div>';
+      if (window.BZCuenta) BZCuenta.aviso($('bzt-coins'), q.subtotal);
     }
     b.querySelectorAll('input[name=bzt-e]').forEach(function (r) { r.onchange = tot; });
     tot();
@@ -106,7 +109,7 @@ if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.ca
       if (ent() === 'domicilio' && !$('bzt-d').value.trim()) return err('Escribí la dirección de envío.');
       err(''); store.set('bzt-datos', { n: n, t: $('bzt-t').value });
       var btn = $('bzt-go'); btn.disabled = true; btn.textContent = 'Enviando pedido…';
-      run('shopSubmit', o.kind, { anuncio: bzOrigen(), items: o.items, nombre: n, tel: t, notas: $('bzt-c').value,
+      run('shopSubmit', o.kind, { cuenta: window.BZCuenta ? BZCuenta.token() : '', anuncio: bzOrigen(), items: o.items, nombre: n, tel: t, notas: $('bzt-c').value,
         entrega: { tipo: ent(), punto: $('bzt-p').value, direccion: $('bzt-d').value, ref: $('bzt-r').value } })
         .then(function (r) {
           r.kind = o.kind; r.t = Date.now(); store.set('bzt-ultimo-' + o.kind, r);
