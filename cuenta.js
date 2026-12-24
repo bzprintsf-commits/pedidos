@@ -5,7 +5,7 @@
   if (window.BZCuenta) return;
   var CLIENT_ID = '298285350494-7ilifvp0l8mhfm8bfniu4jcbfcjpibnq.apps.googleusercontent.com'; // ID de cliente de Google (público): el mismo que GOOGLE_CLIENT_ID en Cuentas.gs
   var API = 'https://script.google.com/macros/s/AKfycbzfCmaFBx8oW39Ky4eg3Fz92gktO4IFFY5h47lJ849GJoH9nqg4OLRGqhppUuGgdwykeQ/exec';
-  var KEY = 'bz-cuenta', CADA = 100, WA = 'https://wa.me/5493426128483?text=' + encodeURIComponent('Hola BZ! Quiero borrar mi cuenta BZ.');
+  var KEY = 'bz-cuenta', CADA = 10000, WA = 'https://wa.me/5493426128483?text=' + encodeURIComponent('Hola BZ! Quiero borrar mi cuenta BZ.');
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { API = window.BZ_API_PRUEBA || API; CLIENT_ID = window.BZ_CLIENT_PRUEBA || CLIENT_ID; }
   var activo = !!CLIENT_ID && /^(bzprintsf-commits\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
 
@@ -17,8 +17,8 @@
       .then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; });
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function num(n) { return Number(n || 0).toLocaleString('es-AR'); }
-  function coins(n) { return num(n) + (Math.abs(n) === 1 ? ' BZ Coin' : ' BZ Coins'); }
+  function num(n) { return Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+  function coins(n) { return num(n) + (n > 0 && n <= 1 ? ' BZ Coin' : ' BZ Coins'); }
 
   var barra = null, panel = null, avisos = [], C = leer();
   function pintar() {
@@ -50,7 +50,7 @@
     b.textContent = '';
     if (msg) b.appendChild(el('p', 'bzc-err', msg));
     b.appendChild(el('p', '', 'Una sola cuenta para imprimir, apuntes UTN y librería.'));
-    b.appendChild(el('p', '', 'Sumás 1 BZ Coin cada $' + CADA + ' de compra pagada, sin contar el envío.'));
+    b.appendChild(el('p', '', 'Sumás 1 BZ Coin cada $' + num(CADA) + ' de compra pagada, sin contar el envío. Las compras más chicas también suman: con $5.000, media.'));
     // Google no deja iniciar sesión dentro de Instagram, Facebook y similares
     if (/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent)) {
       b.appendChild(el('p', 'bzc-nota', 'Para entrar, abrí esta página en Chrome o Safari: tocá los tres puntos de arriba y elegí «Abrir en el navegador».'));
@@ -74,7 +74,9 @@
     b.textContent = '';
     b.appendChild(el('p', 'bzc-chico', C.nombre || ''));
     b.appendChild(el('div', 'bzc-s', coins(C.saldo)));
-    b.appendChild(el('p', 'bzc-chico', 'Sumás 1 cada $' + CADA + ' de compra, sin contar el envío, cuando se confirma el pago. No son dinero y por ahora no se pueden canjear.'));
+    b.appendChild(el('p', 'bzc-chico', 'Sumás 1 cada $' + num(CADA) + ' de compra, sin contar el envío, cuando se confirma el pago. Las compras más chicas suman la parte que corresponde.'));
+    b.appendChild(el('p', '', C.mult > 1 ? 'Sos cliente ' + C.nivel + ': en tu próxima compra sumás ' + Math.round((C.mult - 1) * 100) + '% más.' : 'Comprá seguido y sumá más coins en cada compra.'));
+    b.appendChild(el('p', 'bzc-chico', 'Sumás 25% más si compraste en 2 días distintos de los últimos 90, y 50% más si fueron 5. Cuentan las compras pagadas de $5.000 o más. No son dinero y por ahora no se pueden canjear.'));
     b.appendChild(el('h3', '', 'Movimientos'));
     if (!(C.movs || []).length) b.appendChild(el('p', '', 'Todavía no hay movimientos. Tus compras pagadas con la sesión iniciada aparecen acá.'));
     else {
@@ -102,7 +104,7 @@
 
   /* ---------- línea en el resumen de compra (monto sin envío) ---------- */
   function linea(e, monto) {
-    e.textContent = ''; var n = Math.floor(monto / CADA); if (!activo || n < 1) return;
+    e.textContent = ''; var n = Math.floor(monto / CADA * (C && C.mult || 1) * 100 + 1e-6) / 100; if (!activo || n < 0.1) return;
     if (C) e.appendChild(el('span', '', 'Con esta compra sumás ' + coins(n) + ' cuando se confirme el pago.'));
     else { var k = el('button', 'bzc-lk', 'Entrá con tu cuenta y sumá ' + coins(n)); k.type = 'button'; k.onclick = function (ev) { ev.preventDefault(); abrir(); }; e.appendChild(k); }
   }
