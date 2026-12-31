@@ -11,8 +11,10 @@
 
   function leer() { try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.sesion ? c : null; } catch (e) { return null; } }
   function guardar(c) { try { if (c) localStorage.setItem(KEY, JSON.stringify(c)); else localStorage.removeItem(KEY); } catch (e) {} }
+  // página desde la que entra, para el registro de ingresos (Cuentas.gs, CU_WEBS)
+  var WEB = { pedidos: 'cotizador', utn: 'utn', catalogo: 'libreria' }[location.pathname.split('/')[1]] || '';
   function run(fn, a) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [a] }) })
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [a, WEB] }) })
       .then(function (r) { if (!r.ok) throw new Error('Sin conexión. Probá de nuevo.'); return r.json(); })
       .then(function (j) { if (!j.ok) throw new Error(j.error); return j.data; });
   }
@@ -67,7 +69,7 @@
         id.renderButton(g, { theme: 'filled_blue', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es-419', width: 280 });
       }).catch(function () { est.className = 'bzc-err'; est.textContent = 'No pudimos cargar el ingreso con Google. Revisá tu conexión.'; });
     }
-    b.appendChild(el('p', 'bzc-chico', 'Es opcional: podés comprar sin cuenta. Guardamos tu nombre y tu mail de Google solo para tu cuenta BZ.'));
+    b.appendChild(el('p', 'bzc-chico', 'Es opcional: podés comprar sin cuenta. Guardamos tu nombre, tu mail de Google y qué días entrás, solo para tu cuenta BZ.'));
     var pv = el('p', 'bzc-chico'), pa = el('a', '', 'Privacidad de tu cuenta'); pa.href = '/pedidos/privacidad.html'; pa.target = '_blank'; pa.rel = 'noopener'; pv.appendChild(pa); b.appendChild(pv);
   }
   function ver(b) {
