@@ -155,6 +155,22 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
 .apv img{width:100%;display:block;border:1px solid var(--line)}
 @media(max-width:480px){.apl .bar2{grid-template-columns:1fr}}
 .resume button{font:700 .9rem var(--fb);background:#fff;border:1px solid #0F5E2E;color:#0F5E2E;border-radius:999px;padding:6px 14px;cursor:pointer}
+.pm{padding:0;border-left:6px solid var(--y)}
+.pm summary,.pmc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.pm summary::-webkit-details-marker{display:none}
+.pm summary b,.pmc b{display:block;font:400 1.3rem/1.1 var(--fd);text-transform:uppercase;color:var(--navy)}
+.pm small{display:block;color:var(--muted);font-weight:400;font-size:.9rem;margin-top:3px}
+.pm summary i,.pm a{flex:none;font-style:normal;font-weight:700;font-size:.9rem;border-radius:999px;padding:9px 14px;background:var(--navy);color:#fff;text-decoration:none}
+.pm[open] summary i{opacity:.6}
+.pm ul{list-style:none;margin:0;padding:0 16px}
+.pm li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;border-top:1px solid var(--line);padding:12px 0}
+.pm li>span:first-child{flex:1 1 220px}
+.pmp{display:flex;align-items:center;gap:10px}
+.pmp s{color:var(--muted);font-size:.85rem}
+.pmp strong{font:400 1.35rem var(--fd);color:var(--navy)}
+.pm p{margin:0;padding:0 16px 14px}
+.pmc{cursor:default}
+.pm[hidden]{display:none}
 </style>
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","1623758562832796");fbq("track","PageView");</script>
 </head>
@@ -169,6 +185,21 @@ input[type=email]{width:100%;font:16px var(--fb);padding:11px 12px;border:1px so
 <div id="loading" class="card load">Cargando precios…</div>
 <div id="app" hidden>
   <div class="resume" id="resume" hidden><span>Recuperamos tu pedido en curso: seguí desde donde lo dejaste.</span><button id="resetBtn" target="_self">Empezar de cero</button></div>
+  <!-- Promos del cotizador (1/1/2027). data-hasta: último día que se muestra -->
+  <details class="card pm" data-hasta="2027-01-31">
+    <summary><span><b>Combos de Medicina</b><small>10% OFF extra + envío gratis · hasta el 31/1</small></span><i>Ver combos</i></summary>
+    <ul>
+      <li><span><b>1.º año</b><small>Latarjet T1 + Latarjet T2 + Curtis + Blanco (Química Biológica)</small></span><span class="pmp"><s>$111.356</s><strong>$100.220</strong><a href="https://wa.me/5493426128483?text=Hola%21%20Quiero%20el%20combo%20de%20Medicina%201.%C2%BA%20a%C3%B1o%20%28%24100.220%29." target="_blank" rel="noopener">Pedir</a></span></li>
+      <li><span><b>2.º año</b><small>Guyton y Hall + Murray + Abbas + Solari</small></span><span class="pmp"><s>$119.514</s><strong>$107.560</strong><a href="https://wa.me/5493426128483?text=Hola%21%20Quiero%20el%20combo%20de%20Medicina%202.%C2%BA%20a%C3%B1o%20%28%24107.560%29." target="_blank" rel="noopener">Pedir</a></span></li>
+      <li><span><b>3.º año</b><small>Argente + Robbins + Goodman (Farmacología)</small></span><span class="pmp"><s>$156.890</s><strong>$141.200</strong><a href="https://wa.me/5493426128483?text=Hola%21%20Quiero%20el%20combo%20de%20Medicina%203.%C2%BA%20a%C3%B1o%20%28%24141.200%29." target="_blank" rel="noopener">Pedir</a></span></li>
+      <li><span><b>Clínica (4.º y 5.º)</b><small>Farreras Rozman + Berek y Novak + Schwarcz</small></span><span class="pmp"><s>$190.460</s><strong>$171.410</strong><a href="https://wa.me/5493426128483?text=Hola%21%20Quiero%20el%20combo%20de%20Medicina%20Cl%C3%ADnica%20%284.%C2%BA%20y%205.%C2%BA%29%20%28%24171.410%29." target="_blank" rel="noopener">Pedir</a></span></li>
+    </ul>
+    <p class="fmeta">Libros impresos por BZ, en A4. ¿Lo querés en A5? Pedilo y te pasamos el precio.</p>
+  </details>
+  <section class="card pm pmc" id="promoCurso" hidden>
+    <div><b>25% OFF en libros escolares</b><small>Para el curso entero: pidiendo más de 25 libros</small></div>
+    <a href="https://wa.me/5493426128483?text=Hola%21%20Somos%20un%20curso%20y%20queremos%20m%C3%A1s%20de%2025%20libros%20escolares%20con%20el%2025%25%20OFF.%20El%20libro%20es%3A%20" target="_blank" rel="noopener">Pedir para mi curso</a>
+  </section>
   <section class="card">
     <h2><b>1</b> Tus archivos</h2>
     <label class="drop" id="drop"><input type="file" id="files" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.jpg,.jpeg,.png,.webp">
@@ -298,6 +329,7 @@ Promise.resolve(SNAP).then(function(x){cotizar=new Function('return '+x.s)();set
   $('punto').innerHTML='<option value="">Elegí un punto…</option>'+d.puntos.map(function(p){return '<option></option>'}).join('');
   [].slice.call($('punto').options,1).forEach(function(o,i){o.value=d.puntos[i];o.textContent=d.puntos[i]});
   $('envioTxt').textContent='Lun a vie desde las 15 hs · '+money(P.envio)+' · gratis desde '+money(P.envioGratis);
+  [].forEach.call(document.querySelectorAll('.pm[data-hasta]'),function(x){if(new Date()>new Date(x.getAttribute('data-hasta')+'T23:59:59-03:00'))x.hidden=true});
   $('loading').hidden=true; $('app').hidden=false;
   restore(); loadAp();
 }).catch(function(e){$('loading').textContent='No pudimos cargar la página: '+errText(e)});
